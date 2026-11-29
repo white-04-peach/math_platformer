@@ -1150,8 +1150,6 @@ public:
 
     }
 
-
-
 class MathTask: public Drawable, public Transformable{
 public:
     Texture texture;
@@ -1174,7 +1172,7 @@ public:
         target.draw(sprite, states);
     }
 };
-
+        
 
 //.........................MATH_TASK.......................................
 
@@ -1242,7 +1240,67 @@ public:
         }
     }
 };
+        
+        
+class Key: public Drawable, public Transformable{
+        private:
+            Sprite sprite;
+            Texture texture;
+        public:
+            bool onScreen=true;
 
+            Key(): sprite(texture){
+                texture.loadFromFile("sprites/key.png");
+                sprite.setTexture(texture, true);
+                sprite.setOrigin({texture.getSize().x/2.f, texture.getSize().y/2.f});
+                sprite.setScale({0.09f, 0.09f});
+            }
+
+            FloatRect getBounds() const {
+                return getTransform().transformRect(sprite.getGlobalBounds());
+            }
+
+            void draw(RenderTarget& target, RenderStates states) const override {
+                if (onScreen) {
+                    states.transform *= getTransform();
+                    target.draw(sprite, states);
+                }
+            }
+
+            void drawInv(RenderTarget& target) const {
+                Sprite temp=sprite;
+                temp.setPosition({1450.f, 50.f});
+                target.draw(temp);
+            }
+        };
+
+
+class Lockk: public Drawable, public Transformable{
+    private:
+            Sprite sprite;
+            Texture texture;
+    public:
+            bool isOpen=false;
+
+            Lockk(): sprite(texture){
+                texture.loadFromFile("sprites/lock.png");
+                sprite.setTexture(texture, true);
+                sprite.setOrigin({texture.getSize().x/2.f, texture.getSize().y/2.f});
+                sprite.setScale({0.1f, 0.1f});
+            }
+
+            FloatRect getBounds() const {
+                return getTransform().transformRect(sprite.getGlobalBounds());
+            }
+
+            void draw(RenderTarget& target, RenderStates states) const override {
+                if (!isOpen){
+                    states.transform *= getTransform();
+                    target.draw(sprite, states);
+                }
+            }
+        };
+        
 
 
 //.........................LEVELS.......................................
@@ -1264,6 +1322,8 @@ public:
     vector<Enemy*> enemies;
     vector<JumpBonus*> bonuses;
     vector<Math*> maths;
+    vector<Key*> keys;
+    vector<Lockk*> locks;
     float levelWidth = 4000.f;
     vector<SpeedBonus*> speedBonuses;
 
@@ -1486,6 +1546,14 @@ public:
                 }
 
                 levelEnd.setPosition({4750.f, 600.f});
+                
+                Key* key=new Key();
+                (*key).setPosition({140.f, 550.f});
+                keys.push_back(key);
+
+                Lockk* lock=new Lockk();
+                (*lock).setPosition({4750.f, 600.f});
+                locks.push_back(lock);
 
                 SpeedBonus* speedBonus=new SpeedBonus();
                 (*speedBonus).setPosition({2460.f, 160.f});
@@ -1574,9 +1642,14 @@ public:
                 
                 Platform* p5 = new Platform(); (*p5).setPosition({260.f, 200.f}); (*p5).medium_plat();
                 
-                SpeedBonus* speedBonus = new SpeedBonus();
-                (*speedBonus).setPosition({300.f, 160.f});
-                speedBonuses.push_back(speedBonus);
+                Key* key=new Key();
+                (*key).setPosition({300.f, 160.f});
+                keys.push_back(key);
+
+                Lockk* lock=new Lockk();
+                (*lock).setPosition({4600.f, 480.f});
+                locks.push_back(lock);
+                
 
                 MovingPlatform* p6 = new MovingPlatform(1000.f, 400.f, 200.f); (*p6).small_plat();
                 
@@ -1679,6 +1752,12 @@ public:
 
         for (int i=0; i<speedBonuses.size(); i++) delete speedBonuses[i];
         speedBonuses.clear();
+        
+        for (int i=0; i<keys.size(); i++) delete keys[i];
+        keys.clear();
+
+        for (int i=0; i<locks.size(); i++) delete locks[i];
+        locks.clear();
     }
 
     void drawBackground(RenderTarget& target) {
@@ -1846,7 +1925,7 @@ int main(){
     backk.setFillColor(Color(172, 231, 242));
 
     Level level;
-    int levelNumb= selectedLevel;; // исправить
+    int levelNumb=selectedLevel; // исправить
     level.create(levelNumb, selectedSkin);
 
     Character character(selectedSkin);
@@ -1971,7 +2050,7 @@ int main(){
     totalText.setFillColor(Color(40, 70, 40));
     totalText.setPosition({550.f, 435.f});
 
-
+    bool hasKey=false;
     bool returnToMenu = false;
     Button btnMenu(550.f, 490.f, 400.f, 50.f, "Main menu", font, [&](){
                                                                         returnToMenu = true;
@@ -1985,25 +2064,27 @@ int main(){
                                                                             health.updateHealth(0);
                                                                             moneyText.setString("x 0");
                                                                             countCoins=0;
+                                                    hasKey=false;
                                                                         });
 
 
     Button btnNext(550.f, 630.f, 400.f, 50.f, "Next level", font, [&](){levelCompleted=false;
-                                                                        if (levelNumb + 1 > unlockedLevel) {
-                                                                            unlockedLevel = levelNumb + 1;
-                                                                        }
+                if (levelNumb + 1 > unlockedLevel) {
+                    unlockedLevel = levelNumb + 1;
+                                                    }
 
-                                                                        levelCompleted=false;
-                                                                        levelNumb++;
+                        levelCompleted=false;
+                        levelNumb++;
 
-                                                                        level.create(levelNumb, selectedSkin);
-                                                                        character.setPosition(level.startPos);
-                                                                        respawn=level.startPos;
-                                                                        damageCount=0;
-                                                                        health.updateHealth(0);
-                                                                        moneyText.setString("x 0");
-                                                                        countCoins=0;
-                                                                });
+                        level.create(levelNumb, selectedSkin);
+                        character.setPosition(level.startPos);
+                        respawn=level.startPos;
+                        damageCount=0;
+                        health.updateHealth(0);
+                        moneyText.setString("x 0");
+                        countCoins=0;
+                        hasKey=false;
+        });
 
 
     bool isPaused=false;
@@ -2018,16 +2099,17 @@ int main(){
 
 
     Button btnRestartPause(550.f, 420.f, 400.f, 50.f, "Restart Level", font, [&](){
-                                                                                isPaused=false;
-                                                                                levelCompleted=false;
-                                                                                isGameOver=false;
-                                                                                level.create(levelNumb, selectedSkin);
-                                                                                character.setPosition(level.startPos);
-                                                                                respawn=level.startPos;
-                                                                                damageCount=0;
-                                                                                health.updateHealth(0);
-                                                                                moneyText.setString("x 0");
-                                                                                countCoins=0;
+                        isPaused=false;
+                        levelCompleted=false;
+                        isGameOver=false;
+                        level.create(levelNumb, selectedSkin);
+                        character.setPosition(level.startPos);
+                            respawn=level.startPos;
+                            damageCount=0;
+                        health.updateHealth(0);
+                        moneyText.setString("x 0");
+                        countCoins=0;
+                        hasKey=false;
                                                                             });
 
     Button btnMenuPause(550.f, 490.f, 400.f, 50.f, "Main Menu", font, [&](){ returnToMenu=true; isGameOver=false;});
@@ -2043,7 +2125,7 @@ int main(){
     float mathLimit=60.f;
 
     ImageButton timeBonusBtn("sprites/buttons/time_potion_1.png", 550.f, 245.f, 0.25f, [&](){
-                                                                                            if (extraTime>0){
+                                                                                if (extraTime>0){
                                                                                                 extraTime--;
                                                                                                 mathLimit+=30.f;
                                                                                             }});
@@ -2520,16 +2602,31 @@ int main(){
                 if ((*level.coins[i]).onScreen) {
                     (*level.coins[i]).animation();
 #if VERSION==3
-                    if (characterBounds.findIntersection(level.coins[i]->getBounds())){
+        if(characterBounds.findIntersection(level.coins[i]->getBounds())){
 #else
-                    if (characterBounds.intersects(level.coins[i]->getBounds())){
+        if (characterBounds.intersects((*level.coins[i]).getBounds())){
 #endif
-                        level.coins[i]->onScreen=false;
+        
+                        (*level.coins[i]).onScreen=false;
                         countCoins++;
                         moneyText.setString("x " + to_string(countCoins));
                     }
                 }
             }
+                
+            for (int i=0; i<level.keys.size(); i++){
+                               if ((*level.keys[i]).onScreen){
+               #if VERSION==3
+        if (characterBounds.findIntersection(level.keys[i]->getBounds())) {
+               #else
+            if (characterBounds.intersects((*level.keys[i]).getBounds())) {
+               #endif
+                    (*level.keys[i]).onScreen=false;
+                    hasKey=true;
+                        }
+                }
+        }
+
 
 
             for (int i=0; i<level.enemies.size(); i++) {
@@ -2700,6 +2797,67 @@ int main(){
                 }
 
                 if (!onPlatform) character.isJump=true;
+                
+                for (int i=0; i<level.locks.size(); i++) {
+                                   if (!(*level.locks[i]).isOpen){
+                                       FloatRect lockBounds=(*level.locks[i]).getBounds();
+
+               #if VERSION==3
+                                       bool isIntersecting = characterBounds.findIntersection(lockBounds).has_value();
+                                       float charW = characterBounds.size.x;
+                                       float charH = characterBounds.size.y;
+               #else
+                                       bool isIntersecting=characterBounds.intersects(lockBounds);
+                                       float charW=characterBounds.width;
+                                       float charH=characterBounds.height;
+               #endif
+
+                                       if (isIntersecting){
+
+                                           if (hasKey) {
+                                               (*level.locks[i]).isOpen=true;
+                                               hasKey=false;
+                                               continue;
+                                           }
+
+                                           float prevBottom=prevPos.y+charH/2.f;
+                                           float prevTop=prevPos.y-charH/2.f;
+
+#if VERSION==3
+            if (character.dy>=0.f && prevBottom <= lockBounds.position.y + 5.f){
+                character.setPosition({character.getPosition().x, lockBounds.position.y - charH/2.f});
+                                                   character.landing();
+                                               }
+                                               else if(character.dy < 0.f && prevTop >= lockBounds.position.y + lockBounds.size.y - 5.f) {
+                                                   character.setPosition({character.getPosition().x, lockBounds.position.y + lockBounds.size.y + charH / 2.f});
+                                                   character.dy = 0.f;
+                                               }
+                                               else{
+                                                   if(prevPos.x < lockBounds.position.x)
+                                                       character.setPosition({lockBounds.position.x - charW/2.f, character.getPosition().y});
+                                                   else
+                                                       character.setPosition({lockBounds.position.x + lockBounds.size.x + charW/2.f, character.getPosition().y});
+                                               }
+#else
+                                               if (character.dy>=0.f && prevBottom <= lockBounds.top + 5.f){
+                                                   character.setPosition({character.getPosition().x, lockBounds.top - charH/2.f});
+                                                   character.landing();
+                                               }
+                                               else if(character.dy < 0.f && prevTop >= lockBounds.top + lockBounds.height - 5.f) {
+                                                   character.setPosition({character.getPosition().x, lockBounds.top + lockBounds.height + charH / 2.f});
+                                                   character.dy = 0.f;
+                                               }
+                                               else{
+                                                   if(prevPos.x < lockBounds.left)
+                                                       character.setPosition({lockBounds.left - charW/2.f, character.getPosition().y});
+                                                   else
+                                                       character.setPosition({lockBounds.left + lockBounds.width + charW/2.f, character.getPosition().y});
+                                               }
+#endif
+                                           
+                                       }
+                                   }
+                               }
         }
 
             float cameraX=character.getPosition().x +250.f;
@@ -2716,7 +2874,9 @@ int main(){
             level.drawBackground(window);
 
             for (int i=0; i<level.platforms.size(); i++) window.draw(*level.platforms[i]);
-            for (auto& spike : level.spikes) window.draw(spike);
+                
+            for (auto& spike : level.spikes)
+                window.draw(spike);
 
             for (auto* i: level.checkpoints){
                 window.draw(*i);
@@ -2730,6 +2890,17 @@ int main(){
             for (int i=0; i<level.enemies.size(); i++) {
                 window.draw(*level.enemies[i]);
             }
+                
+            for (int i=0; i<level.keys.size(); i++){
+                window.draw(*level.keys[i]);
+            }
+
+            for (int i=0; i<level.locks.size(); i++){
+                    if(!hasKey){
+                        window.draw(*level.locks[i]);
+                                }
+            }
+
 
             for (int i=0; i<level.bonuses.size(); i++) {
                 window.draw(*level.bonuses[i]);
@@ -2741,6 +2912,10 @@ int main(){
 
 
             window.draw(level.levelEnd);
+            for (int i=0; i<level.locks.size(); i++){
+                window.draw(*level.locks[i]);
+            }
+
 
             for (int i=0; i<level.maths.size(); i++){
                 window.draw(*level.maths[i]);
@@ -2753,6 +2928,10 @@ int main(){
             window.draw(health);
             window.draw(moneySprite);
             window.draw(moneyText);
+                
+            if (hasKey){
+                (*level.keys[0]).drawInv(window);
+                }
             
             extraLifeText.setString("x " + to_string(extraLives));
             window.draw(lifeBonusBtn);
