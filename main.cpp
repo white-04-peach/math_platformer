@@ -1769,19 +1769,27 @@ int main(){
 
 #if VERSION==2
     RenderWindow window(VideoMode({1500, 900}), "Platformer");
+    window.setFramerateLimit(60);
+
+    View view(FloatRect({0.f, 0.f}, {1500.f, 900.f}));
+    View view1=window.getDefaultView();
+    View view2=window.getDefaultView();
 
 #else
     RenderWindow window(VideoMode({1000, 600}), "Platformer");
-
-    View view1;
-    view1=window.getDefaultView();
-    view1.zoom(1.5f);
-    window.setView(view1);
-#endif
-
-
     window.setFramerateLimit(60);
+
     View view(FloatRect({0.f, 0.f}, {1500.f, 900.f}));
+
+    View view1=window.getDefaultView();
+    view1.zoom(1.5f);
+    view1.setCenter({1500.f/2.f, 900.f/2.f});
+    window.setView(view1);
+
+    View view2=window.getDefaultView();
+    view2.zoom(1.5f);
+    view2.setCenter({1500.f/2.f, 900.f/2.f});
+#endif
 
 
     int unlockedLevel = 1;
@@ -2939,7 +2947,7 @@ int main(){
             window.draw(character);
 
 
-            window.setView(window.getDefaultView());
+            window.setView(view2);
             window.draw(health);
             window.draw(moneySprite);
             window.draw(moneyText);
