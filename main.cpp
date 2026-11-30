@@ -1,4 +1,4 @@
-#define VERSION 3
+#define VERSION 2
 
 #include <SFML/Graphics.hpp>
 #include <vector>
@@ -86,7 +86,7 @@ public:
                 textures[3].loadFromFile("sprites/characters/penguin/run_2.png");
                 jumpTexture.loadFromFile("sprites/characters/penguin/jump.png");
             }
-        
+
             else if (skinID == 5) {
         textures[0].loadFromFile("sprites/characters/lion/run_1.png");
         textures[1].loadFromFile("sprites/characters/lion/run_2.png");
@@ -705,11 +705,11 @@ public:
         ImageButton level1Btn("sprites/buttons/level_1.png", 450.f, 200.f, 0.3f, [&](){ selectedLevel = 1; });
         ImageButton level2Btn("sprites/buttons/level_2.png", 820.f, 200.f, 0.3f, [&](){ if (unlockedLevel >= 2) selectedLevel = 2;});
         ImageButton level3Btn("sprites/buttons/level_3.png", 455.f, 350.f, 0.31f, [&](){ if (unlockedLevel >= 3) selectedLevel = 3;});
-            
+
         ImageButton level4Btn("sprites/buttons/level_4.png", 820.f, 350.f, 0.3f, [&](){ if (unlockedLevel >= 4) selectedLevel = 4;});
         ImageButton level5Btn("sprites/buttons/level_5.png", 455.f, 500.f, 0.3f, [&](){ if (unlockedLevel >= 5) selectedLevel = 5;});
         ImageButton backBtn_levels("sprites/buttons/back.png", 630.f, 640.f, 0.25f, [&](){ page = 1; });
-        
+
 
 
         // --- МАГАЗИН
@@ -851,7 +851,7 @@ public:
             window.draw(backBtn_wardrobe);
 
             bool isSkinOwned = false;
-            
+
             // СОБАКА (Всегда куплена)
             if (previewSkin == 1) {
                 isSkinOwned = true;
@@ -865,7 +865,7 @@ public:
                 Texture t; t.loadFromFile("sprites/characters/panda/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.4f, 1.4f});
-                
+
                 if (hasPanda) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -879,7 +879,7 @@ public:
                 Texture t; t.loadFromFile("sprites/characters/fox/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.3f, 1.3f});
-                
+
                 if (hasFox) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -893,7 +893,7 @@ public:
                 Texture t; t.loadFromFile("sprites/characters/penguin/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.3f, 1.3f});
-                
+
                 if (hasPenguin) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -907,7 +907,7 @@ public:
             Texture t; t.loadFromFile("sprites/characters/lion/run_1.png");
             Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
-                            
+
                 if (hasLion) {
                 isSkinOwned = true;
                 window.draw(s);
@@ -916,7 +916,7 @@ public:
                 window.draw(s);
                         }
             }
-        
+
             // --- ЛОГИКА КНОПОК И НАДПИСЕЙ ---
             if (isSkinOwned) {
                 if (previewSkin == selectedSkin) {
@@ -929,7 +929,7 @@ public:
                     activeText.setString("ACTIVE SKIN");
                     activeText.setCharacterSize(44);
                     activeText.setFillColor(Color(100, 150, 100)); // Приглушенный зеленый
-                    
+
                     FloatRect aRect = activeText.getLocalBounds();
 #if VERSION==3
                     activeText.setOrigin({aRect.position.x + aRect.size.x/2.f, aRect.position.y + aRect.size.y/2.f});
@@ -942,7 +942,7 @@ public:
                     // Не надет (Кнопка PUT ON)
                     equipBtn.text.setString("PUT ON");
                     equipBtn.text.setFillColor(Color::White);
-                    
+
                     FloatRect tRect = equipBtn.text.getLocalBounds();
 #if VERSION==3
                     equipBtn.text.setOrigin({tRect.position.x + tRect.size.x/2.f, tRect.position.y + tRect.size.y/2.f});
@@ -962,7 +962,7 @@ public:
                 lockedText.setString("NOT PURCHASED");
                 lockedText.setCharacterSize(40);
                 lockedText.setFillColor(Color(200, 50, 50)); // Красный
-                
+
                 FloatRect tRect = lockedText.getLocalBounds();
 #if VERSION==3
                 lockedText.setOrigin({tRect.position.x + tRect.size.x/2.f, tRect.position.y + tRect.size.y/2.f});
@@ -973,8 +973,8 @@ public:
                 window.draw(lockedText);
             }
         }
-            
-            
+
+
             else if (page == 5) {
                 window.draw(coinsText);
                 window.draw(potionsText);
@@ -1063,7 +1063,7 @@ public:
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.35f, 1.35f});
                 window.draw(s);
-                
+
                 if (hasFox) {
 #if VERSION==3
                     Text t3(menuFont);
@@ -1089,7 +1089,7 @@ public:
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
                 s.setPosition({660.f, 300.f}); s.setScale({1.35f, 1.35f});
                 window.draw(s);
-                
+
                 if (hasPenguin) {
 #if VERSION==3
                     Text t4(menuFont);
@@ -1116,7 +1116,7 @@ public:
             Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
             s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
             window.draw(s);
-                           
+
             if (hasLion) {
 #if VERSION==3
                         Text t5(menuFont);
@@ -1138,8 +1138,8 @@ public:
                                window.draw(buySkinBtn);
                            }
                        }
-                
-                
+
+
                           }
 
                    window.display();
@@ -1172,7 +1172,7 @@ public:
         target.draw(sprite, states);
     }
 };
-        
+
 
 //.........................MATH_TASK.......................................
 
@@ -1240,8 +1240,8 @@ public:
         }
     }
 };
-        
-        
+
+
 class Key: public Drawable, public Transformable{
         private:
             Sprite sprite;
@@ -1300,7 +1300,7 @@ class Lockk: public Drawable, public Transformable{
                 }
             }
         };
-        
+
 
 
 //.........................LEVELS.......................................
@@ -1546,7 +1546,7 @@ public:
                 }
 
                 levelEnd.setPosition({4750.f, 600.f});
-                
+
                 Key* key=new Key();
                 (*key).setPosition({140.f, 550.f});
                 keys.push_back(key);
@@ -1620,7 +1620,7 @@ public:
                 break;
 
             }
-                
+
             case 5: {
                 backgroundPath = "sprites/back_africa.png";
                 startPos = {50.f, 660.f};
@@ -1632,16 +1632,16 @@ public:
                 levelEnd.setPosition({4600.f, 480.f});
 
                 Platform* p1 = new Platform(); (*p1).setPosition({0.f, 750.f}); (*p1).medium_plat();
-                
+
                 FragilePlatform* p2 = new FragilePlatform();
                 (*p2).setStartPos({350.f, 580.f}); (*p2).small_plat();
                 FragilePlatform* p3 = new FragilePlatform();
                 (*p3).setStartPos({540.f, 400.f}); (*p3).small_plat();
-                
+
                 MovingPlatform* p4 = new MovingPlatform(710.f, 240.f, 300.f); (*p4).small_plat();
-                
+
                 Platform* p5 = new Platform(); (*p5).setPosition({260.f, 200.f}); (*p5).medium_plat();
-                
+
                 Key* key=new Key();
                 (*key).setPosition({300.f, 160.f});
                 keys.push_back(key);
@@ -1649,20 +1649,20 @@ public:
                 Lockk* lock=new Lockk();
                 (*lock).setPosition({4600.f, 480.f});
                 locks.push_back(lock);
-                
+
 
                 MovingPlatform* p6 = new MovingPlatform(1000.f, 400.f, 200.f); (*p6).small_plat();
-                
+
                 Platform* p7 = new Platform(); (*p7).setPosition({1350.f, 600.f});
                 checkpoints.push_back(new Checkpoint(1800.f, 520.f));
                 Enemy* enemy1 = new Enemy(1600.f, 560.f, 150.f);
                 enemies.push_back(enemy1);
-                
+
                 Math* math1=new Math(2000.f, 550.f);
                 maths.push_back(math1);
-                
+
                 Platform* p8= new Platform(); (*p8).setPosition({2200.f, 700.f}); (*p8).medium_plat();
-                
+
                 Spike s1; s1.setPosition({2220.f, 700.f});
                 Spike s2; s2.setPosition({2250.f, 700.f});
                 Spike s3; s3.setPosition({2280.f, 700.f});
@@ -1670,22 +1670,22 @@ public:
                 Spike s5; s5.setPosition({4350.f, 530.f});
                 spikes.push_back(s1); spikes.push_back(s2); spikes.push_back(s3);spikes.push_back(s4);
                 spikes.push_back(s5);
-                
+
                 Platform* p9= new Platform(); (*p9).setPosition({2600.f, 700.f}); (*p9).medium_plat();
-                
+
                 Platform* p10= new Platform(); (*p10).setPosition({2950.f, 530.f}); (*p10).medium_plat();
                 Enemy* enemy2 = new Enemy(3100.f, 490.f, 200.f);
                 enemies.push_back(enemy2);
-                
+
                 FragilePlatform* p11 = new FragilePlatform();
                 (*p11).setStartPos({3450.f, 530.f}); (*p11).small_plat();
-                
+
                 JumpBonus* jumpBonus=new JumpBonus();
                 (*jumpBonus).setPosition({3500.f, 440.f});
                 bonuses.push_back(jumpBonus);
-                
+
                 Platform* p12= new Platform(); (*p12).setPosition({4000.f, 530.f});
-        
+
                 platforms = {p1, p2, p3, p4, p5, p7, p6, p8, p9, p10, p11, p12};
 
                 // МОНЕТКИ
@@ -1707,9 +1707,9 @@ public:
                     coins.push_back(c);
                 }
 
-                
-              
-                
+
+
+
         for (int i=0; i<platforms.size(); i++) {
         (*platforms[i]).setTextures("sprites/platforms/plat_big_savana.png",
                             "sprites/platforms/plat_medium_savana.png",
@@ -1723,7 +1723,7 @@ public:
         backgroundTex.loadFromFile(backgroundPath);
         backgroundTex.setRepeated(true);
         background.setTexture(backgroundTex, true);
-    
+
         background.setTextureRect(sf::IntRect({0, 0}, {7000, 900}));
         background.setScale({1.5f, 1.5f});
 
@@ -1752,7 +1752,7 @@ public:
 
         for (int i=0; i<speedBonuses.size(); i++) delete speedBonuses[i];
         speedBonuses.clear();
-        
+
         for (int i=0; i<keys.size(); i++) delete keys[i];
         keys.clear();
 
@@ -1766,7 +1766,20 @@ public:
 };
 
 int main(){
+
+#if VERSION==2
     RenderWindow window(VideoMode({1500, 900}), "Platformer");
+
+#else
+    RenderWindow window(VideoMode({1000, 600}), "Platformer");
+
+    View view1;
+    view1=window.getDefaultView();
+    view1.zoom(1.5f);
+    window.setView(view1);
+#endif
+
+
     window.setFramerateLimit(60);
     View view(FloatRect({0.f, 0.f}, {1500.f, 900.f}));
 
@@ -1856,7 +1869,7 @@ int main(){
     vector<MathTask*> level3_easy={&l3_easy1, &l3_easy2, &l3_easy3, &l3_easy4, &l3_easy5};
     vector<MathTask*> level3_med={&l3_med1, &l3_med2, &l3_med3, &l3_med4, &l3_med5};
     vector<MathTask*> level3_hard={&l3_hard1, &l3_hard2, &l3_hard3, &l3_hard4, &l3_hard5};
-    
+
     // Level 4
         MathTask l4_easy1("sprites/tasks/level4/l4_easy1.jpg", "0.81");
         MathTask l4_easy2("sprites/tasks/level4/l4_easy2.jpg", "0.94");
@@ -2159,7 +2172,7 @@ int main(){
     extraLifeText.setFillColor(Color::White);
     extraLifeText.setPosition({175.f, 170.f}); // Текст правее кнопки
     extraLifeText.setString("x " + to_string(extraLives));
-            
+
 
     RectangleShape mathWindow({600.f, 450.f});
     mathWindow.setPosition({450.f, 200.f});
@@ -2211,7 +2224,7 @@ int main(){
                                                         showMathTask=true;
                                                         coinsForMath=1;
                                                         });
-            
+
     Button btnMed(600.f, 420.f, 300.f, 50.f, "Meduim (3)", font, [&](){
                                                         mathLimit=120.f;
                                                         mathTimer.restart();
@@ -2606,14 +2619,14 @@ int main(){
 #else
         if (characterBounds.intersects((*level.coins[i]).getBounds())){
 #endif
-        
+
                         (*level.coins[i]).onScreen=false;
                         countCoins++;
                         moneyText.setString("x " + to_string(countCoins));
                     }
                 }
             }
-                
+
             for (int i=0; i<level.keys.size(); i++){
                                if ((*level.keys[i]).onScreen){
                #if VERSION==3
@@ -2797,7 +2810,7 @@ int main(){
                 }
 
                 if (!onPlatform) character.isJump=true;
-                
+
                 for (int i=0; i<level.locks.size(); i++) {
                                    if (!(*level.locks[i]).isOpen){
                                        FloatRect lockBounds=(*level.locks[i]).getBounds();
@@ -2854,7 +2867,7 @@ int main(){
                                                        character.setPosition({lockBounds.left + lockBounds.width + charW/2.f, character.getPosition().y});
                                                }
 #endif
-                                           
+
                                        }
                                    }
                                }
@@ -2874,7 +2887,7 @@ int main(){
             level.drawBackground(window);
 
             for (int i=0; i<level.platforms.size(); i++) window.draw(*level.platforms[i]);
-                
+
             for (auto& spike : level.spikes)
                 window.draw(spike);
 
@@ -2890,7 +2903,7 @@ int main(){
             for (int i=0; i<level.enemies.size(); i++) {
                 window.draw(*level.enemies[i]);
             }
-                
+
             for (int i=0; i<level.keys.size(); i++){
                 window.draw(*level.keys[i]);
             }
@@ -2928,11 +2941,11 @@ int main(){
             window.draw(health);
             window.draw(moneySprite);
             window.draw(moneyText);
-                
+
             if (hasKey){
                 (*level.keys[0]).drawInv(window);
                 }
-            
+
             extraLifeText.setString("x " + to_string(extraLives));
             window.draw(lifeBonusBtn);
             window.draw(extraLifeText);
