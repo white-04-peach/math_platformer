@@ -2479,7 +2479,8 @@ int main(){
                         if (levelCompleted){
                             btnMenu.pressed(mousePos);
                             btnRetry.pressed(mousePos);
-                            btnNext.pressed(mousePos);
+                            if (levelNumb<5)
+                                btnNext.pressed(mousePos);
                         }
                         else if (isGameOver){
                             btnMenuPause.pressed(mousePos);
@@ -2497,7 +2498,8 @@ int main(){
                         if (levelCompleted){
                             btnMenu.pressed(mousePos);
                             btnRetry.pressed(mousePos);
-                            btnNext.pressed(mousePos);
+                            if (levelNumb<5)
+                                btnNext.pressed(mousePos);
                         }
                         else if (isGameOver){
                             btnMenuPause.pressed(mousePos);
@@ -2964,7 +2966,9 @@ int main(){
                 window.draw(winText);
                 window.draw(btnMenu);
                 window.draw(btnRetry);
-                window.draw(btnNext);
+                if (levelNumb<5){
+                    window.draw(btnNext);
+                }
                 window.draw(collectedText);
                 window.draw(hpBonusText);
                 window.draw(coinsBonusText);
