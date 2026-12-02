@@ -1,4 +1,4 @@
-#define VERSION 2
+#define VERSION 3
 
 #include <SFML/Graphics.hpp>
 #include <vector>
@@ -657,215 +657,267 @@ public:
         }
     };
 
-        int runMenu(RenderWindow& window, int& unlockedLevel, int& totalCoins, int& extraLives, int& extraTime, int& selectedSkin, bool& hasPanda, bool& hasFox, bool& hasPenguin, bool& hasLion, int startPage = 0) {
-        Texture menuBgTex;
+class Menu {
+        private:
+            // --- 1. Ссылки на переменные игры (чтобы менять их)
+            int& unlockedLevel;
+            int& totalCoins;
+            int& extraLives;
+            int& extraTime;
+            int& selectedSkin;
+            bool& hasPanda;
+            bool& hasFox;
+            bool& hasPenguin;
+            bool& hasLion;
+
+            // 2. Состояние меню
+            int page;
+            int selectedLevel;
+            int previewSkin;
+            int selectedBonus;
+
+            // 3. Графика и тексты
+            Texture menuBgTex;
+            Sprite menuBg;
+            Texture lockTex;
+            Sprite lockSprite;
+            Font menuFont;
+
+        #if VERSION==3
+            Text coinsText;
+            Text potionsText;
+            Text lifeText;
+            Text timeText;
+        #else
+            Text coinsText;
+            Text potionsText;
+            Text lifeText;
+            Text timeText;
+        #endif
+
+            //  4. Указатели на кнопки (создание их в конструкторе)
+            ImageButton* startBtn;
+            ImageButton* exitBtn;
+            ImageButton* levelsBtn;
+            ImageButton* shopBtn;
+            ImageButton* wardrobeBtn;
+            ImageButton* backBtn_play;
+            ImageButton* level1Btn;
+            ImageButton* level2Btn;
+            ImageButton* level3Btn;
+            ImageButton* level4Btn;
+            ImageButton* level5Btn;
+            ImageButton* backBtn_levels;
+            ImageButton* bonusesBtn;
+            ImageButton* skinsBtn;
+            ImageButton* backBtn_shop;
+            ImageButton* lifePotionBtn;
+            ImageButton* timePotionBtn;
+            Button* buyLifeBtn;
+            Button* buyTimeBtn;
+            ImageButton* backBtn_bonuses;
+            ImageButton* leftArrowShop;
+            ImageButton* rightArrowShop;
+            Button* buySkinBtn;
+            ImageButton* backBtn_skins;
+            ImageButton* leftArrowBtn;
+            ImageButton* rightArrowBtn;
+            Button* equipBtn;
+            ImageButton* backBtn_wardrobe;
+public:
+    // Конструктор
+    Menu(int& _unlocked, int& _coins, int& _lives, int& _time, int& _skin, bool& _panda, bool& _fox, bool& _penguin, bool& _lion, int startPage)
+        : unlockedLevel(_unlocked), totalCoins(_coins), extraLives(_lives), extraTime(_time),
+          selectedSkin(_skin), hasPanda(_panda), hasFox(_fox), hasPenguin(_penguin), hasLion(_lion),
+          page(startPage), selectedLevel(-1), previewSkin(1), selectedBonus(0),  menuBg(menuBgTex), lockSprite(lockTex)
+#if VERSION==3
+          , coinsText(menuFont), potionsText(menuFont), lifeText(menuFont), timeText(menuFont)
+#endif
+    {
+        // Загрузка фона и замка
         menuBgTex.loadFromFile("sprites/back_math.jpg");
-        Sprite menuBg(menuBgTex);
+        menuBg.setTexture(menuBgTex, true);
         menuBg.setScale({1.15f, 1.12f});
 
-        Texture lockTex;
         lockTex.loadFromFile("sprites/lock.png");
-        Sprite lockSprite(lockTex);
+        lockSprite.setTexture(lockTex, true);
         lockSprite.setOrigin({lockTex.getSize().x / 2.f, lockTex.getSize().y / 2.f});
-        lockSprite.setScale({0.2f, 0.2f});
+        lockSprite.setScale({0.22f, 0.22f});
 
-
-        int page = startPage;
-        int selectedLevel = -1;
-        int previewSkin = 1;
-        int selectedBonus = 0;
-
-        Font menuFont;
-        #if VERSION==3
+        // Загрузка шрифта и текстов
+#if VERSION==3
         menuFont.openFromFile("pix2_1.ttf");
-        Text coinsText(menuFont);
-        Text potionsText(menuFont);
-        #else
-            menuFont.loadFromFile("pix2.ttf");
-            Text coinsText; coinsText.setFont(menuFont);
-            Text potionsText; potionsText.setFont(menuFont);
-        #endif
-            coinsText.setCharacterSize(48);
-            coinsText.setFillColor(Color(40, 70, 40));
-            coinsText.setPosition({520.f, 40.f});
-            potionsText.setCharacterSize(48);
-            potionsText.setFillColor(Color(40, 70, 40));
-            potionsText.setPosition({480.f, 100.f});
+#else
+        menuFont.loadFromFile("pix2.ttf");
+        coinsText.setFont(menuFont); potionsText.setFont(menuFont);
+        lifeText.setFont(menuFont); timeText.setFont(menuFont);
+#endif
+        coinsText.setCharacterSize(50); coinsText.setFillColor(Color(40, 70, 40)); coinsText.setPosition({680.f, 40.f});
+        potionsText.setCharacterSize(50); potionsText.setFillColor(Color(40, 70, 40)); potionsText.setPosition({650.f, 110.f});
 
-        ImageButton startBtn("sprites/buttons/play.png", 630.f, 280.f, 0.3f, [&](){ page = 1; });
-        ImageButton exitBtn("sprites/buttons/exit2.png", 630.f, 450.f, 0.3f, [&](){ window.close(); });
+        // 3. СОЗДАНИЕ КНОПОК (через new)
+        // В лямбда-функциях используем [this], чтобы менять поля класса!
+        
+        startBtn = new ImageButton("sprites/buttons/play.png", 760.f, 350.f, 0.34f, [this](){ page = 1; });
+        exitBtn = new ImageButton("sprites/buttons/exit2.png", 760.f, 520.f, 0.34f, [this](){ /* выход обработаем в цикле */ });
+        
+        levelsBtn = new ImageButton("sprites/buttons/levels.png", 580.f, 250.f, 0.32f, [this](){ page = 2; });
+        shopBtn = new ImageButton("sprites/buttons/shop.png", 960.f, 250.f, 0.32f, [this](){ page = 3; });
+        wardrobeBtn = new ImageButton("sprites/buttons/wardrobe.png", 755.f, 440.f, 0.55f, [this](){ page = 4; });
+        backBtn_play = new ImageButton("sprites/buttons/back.png", 750.f, 650.f, 0.32f, [this](){ page = 0; });
 
-        ImageButton levelsBtn("sprites/buttons/levels.png", 470.f, 200.f, 0.3f, [&](){ page = 2; });
-        ImageButton shopBtn("sprites/buttons/shop.png", 830.f, 200.f, 0.3f, [&](){ page = 3; });
-        ImageButton wardrobeBtn("sprites/buttons/wardrobe.png", 635.f, 390.f, 0.5f, [&](){ page = 4; });
+        level1Btn = new ImageButton("sprites/buttons/level_1.png", 600.f, 200.f, 0.33f, [this](){ selectedLevel = 1; });
+        level2Btn = new ImageButton("sprites/buttons/level_2.png", 970.f, 200.f, 0.33f, [this](){ if (unlockedLevel >= 2) selectedLevel = 2; });
+        level3Btn = new ImageButton("sprites/buttons/level_3.png", 600.f, 380.f, 0.33f, [this](){ if (unlockedLevel >= 3) selectedLevel = 3; });
+        level4Btn = new ImageButton("sprites/buttons/level_4.png", 970.f, 380.f, 0.33f, [this](){ if (unlockedLevel >= 4) selectedLevel = 4; });
+        level5Btn = new ImageButton("sprites/buttons/level_5.png", 780.f, 530.f, 0.35f, [this](){ if (unlockedLevel >= 5) selectedLevel = 5; });
+        backBtn_levels = new ImageButton("sprites/buttons/back.png", 780.f, 750.f, 0.31f, [this](){ page = 1; });
 
-        ImageButton backBtn_play("sprites/buttons/back.png", 630.f, 600.f, 0.3f, [&](){ page = 0; });
+        bonusesBtn = new ImageButton("sprites/buttons/bonuses.png", 530.f, 400.f, 0.45f, [this](){ page = 5; });
+        skinsBtn = new ImageButton("sprites/buttons/skins.png", 1030.f, 400.f, 0.45f, [this](){ page = 6; });
+        backBtn_shop = new ImageButton("sprites/buttons/back.png", 790.f, 600.f, 0.3f, [this](){ page = 1; });
 
-        // уровни
-        ImageButton level1Btn("sprites/buttons/level_1.png", 450.f, 200.f, 0.3f, [&](){ selectedLevel = 1; });
-        ImageButton level2Btn("sprites/buttons/level_2.png", 820.f, 200.f, 0.3f, [&](){ if (unlockedLevel >= 2) selectedLevel = 2;});
-        ImageButton level3Btn("sprites/buttons/level_3.png", 455.f, 350.f, 0.31f, [&](){ if (unlockedLevel >= 3) selectedLevel = 3;});
-
-        ImageButton level4Btn("sprites/buttons/level_4.png", 820.f, 350.f, 0.3f, [&](){ if (unlockedLevel >= 4) selectedLevel = 4;});
-        ImageButton level5Btn("sprites/buttons/level_5.png", 455.f, 500.f, 0.3f, [&](){ if (unlockedLevel >= 5) selectedLevel = 5;});
-        ImageButton backBtn_levels("sprites/buttons/back.png", 630.f, 640.f, 0.25f, [&](){ page = 1; });
-
-
-
-        // --- МАГАЗИН
-        ImageButton bonusesBtn("sprites/buttons/bonuses.png", 400.f, 350.f, 0.45f, [&](){ page = 5; });
-        ImageButton skinsBtn("sprites/buttons/skins.png", 870.f, 350.f, 0.45f, [&](){ page = 6; });
-        ImageButton backBtn_shop("sprites/buttons/back.png", 630.f, 550.f, 0.25f, [&](){ page = 1; });
-
-        // --- БОНУСЫ
-        ImageButton lifePotionBtn("sprites/buttons/life_potion.png", 400.f, 350.f, 0.45f, [&](){ selectedBonus = 1; });
-        ImageButton timePotionBtn("sprites/buttons/time_potion.png", 870.f, 350.f, 0.45f, [&](){ selectedBonus = 2; });
-
-            // Кнопка покупки (появляется только когда выбрано зелье)
-        Button buyBonusBtn(530.f, 430.f, 200.f, 60.f, "BUY", menuFont, [&](){
-                      if (selectedBonus == 1 && totalCoins >= 50) { totalCoins -= 50; extraLives++; }
-                      if (selectedBonus == 2 && totalCoins >= 30) { totalCoins -= 30; extraTime++; }
-                    });
-
-        ImageButton backBtn_bonuses("sprites/buttons/back.png", 630.f, 600.f, 0.25f, [&](){ page = 3; });
-
-            // --- СКИНЫ
-
-    ImageButton leftArrowShop("sprites/buttons/left_2.png", 400.f, 350.f, 0.1f, [&](){
-            previewSkin--;
-            if (previewSkin < 1) previewSkin = 5;
-    });
-    ImageButton rightArrowShop("sprites/buttons/right.png", 900.f, 350.f, 0.1f, [&](){
-            previewSkin++;
-            if (previewSkin > 5) previewSkin = 1;
+        lifePotionBtn = new ImageButton("sprites/buttons/life_potion.png", 530.f, 400.f, 0.45f, [this](){ selectedBonus = 1; });
+        timePotionBtn = new ImageButton("sprites/buttons/time_potion.png", 1030.f, 400.f, 0.45f, [this](){ selectedBonus = 2; });
+        
+        buyLifeBtn = new Button(430.f, 500.f, 200.f, 60.f, "BUY: 50", menuFont, [this](){
+            if (totalCoins >= 50) { totalCoins -= 50; extraLives++; }
         });
-
-    Button buySkinBtn(550.f, 500.f, 200.f, 60.f, "BUY", menuFont, [&](){
-                if (previewSkin == 2 && !hasPanda && totalCoins >= 100) {
-                    totalCoins -= 100; hasPanda = true; selectedSkin = 2;
-                } else if (previewSkin == 3 && !hasFox && totalCoins >= 150) { // лиса за 150
-                    totalCoins -= 150; hasFox = true; selectedSkin = 3;
-                } else if (previewSkin == 4 && !hasPenguin && totalCoins >= 200) { // пингвин за 200
-                    totalCoins -= 200; hasPenguin = true; selectedSkin = 4;
-                } else if (previewSkin == 5 && !hasLion && totalCoins >= 250) {
-                    totalCoins -= 250; hasLion = true; selectedSkin = 5;
-                        }
-            });
-    ImageButton backBtn_skins("sprites/buttons/back.png", 650.f, 650.f, 0.22f, [&](){ page = 3; });
-
-
-    // --- ГАРДЕРОБ (page 4)
-    ImageButton leftArrowBtn("sprites/buttons/left_2.png", 400.f, 350.f, 0.1f, [&](){
-            previewSkin--;
-            if (previewSkin < 1) previewSkin = 5;
-    });
-    ImageButton rightArrowBtn("sprites/buttons/right.png", 900.f, 350.f, 0.1f, [&](){
-            previewSkin++;
-            if (previewSkin > 5) previewSkin = 1;
-            });
-
-    // Текстовая кнопка "Надеть"
-    Button equipBtn(550.f, 470.f, 200.f, 60.f, "PUT ON", menuFont, [&](){
-        if (previewSkin == 1 || (previewSkin == 2 && hasPanda) ||
-            (previewSkin == 3 && hasFox) || (previewSkin == 4 && hasPenguin) ||   (previewSkin == 5 && hasLion)) {
-                selectedSkin = previewSkin; // Надеваем ТОЛЬКО если куплено
-                            }
+        buyTimeBtn = new Button(930.f, 500.f, 200.f, 60.f, "BUY: 30", menuFont, [this](){
+            if (totalCoins >= 30) { totalCoins -= 30; extraTime++; }
         });
+        backBtn_bonuses = new ImageButton("sprites/buttons/back.png", 760.f, 700.f, 0.3f, [this](){ page = 3; });
 
-    ImageButton backBtn_wardrobe("sprites/buttons/back.png", 650.f, 620.f, 0.25f, [&](){ page = 1; });
+        leftArrowShop = new ImageButton("sprites/buttons/left_2.png", 500.f, 420.f, 0.1f, [this](){ previewSkin--; if (previewSkin < 1) previewSkin = 5; });
+        rightArrowShop = new ImageButton("sprites/buttons/right.png", 1000.f, 420.f, 0.1f, [this](){ previewSkin++; if (previewSkin > 5) previewSkin = 1; });
+        
+        buySkinBtn = new Button(650.f, 580.f, 200.f, 60.f, "BUY", menuFont, [this](){
+            if (previewSkin == 2 && !hasPanda && totalCoins >= 100) { totalCoins -= 100; hasPanda = true; selectedSkin = 2; }
+            else if (previewSkin == 3 && !hasFox && totalCoins >= 150) { totalCoins -= 150; hasFox = true; selectedSkin = 3; }
+            else if (previewSkin == 4 && !hasPenguin && totalCoins >= 200) { totalCoins -= 200; hasPenguin = true; selectedSkin = 4; }
+            else if (previewSkin == 5 && !hasLion && totalCoins >= 250) { totalCoins -= 250; hasLion = true; selectedSkin = 5; }
+        });
+        backBtn_skins = new ImageButton("sprites/buttons/back.png", 750.f, 750.f, 0.3f, [this](){ page = 3; });
 
+        leftArrowBtn = new ImageButton("sprites/buttons/left_2.png", 500.f, 420.f, 0.1f, [this](){ previewSkin--; if (previewSkin < 1) previewSkin = 5; });
+        rightArrowBtn = new ImageButton("sprites/buttons/right.png", 1000.f, 420.f, 0.1f, [this](){ previewSkin++; if (previewSkin > 5) previewSkin = 1; });
+        
+        equipBtn = new Button(650.f, 580.f, 200.f, 60.f, "PUT ON", menuFont, [this](){
+            if (previewSkin == 1 || (previewSkin == 2 && hasPanda) || (previewSkin == 3 && hasFox) ||
+                (previewSkin == 4 && hasPenguin) || (previewSkin == 5 && hasLion)) {
+                selectedSkin = previewSkin;
+            }
+        });
+        backBtn_wardrobe = new ImageButton("sprites/buttons/back.png", 750.f, 750.f, 0.3f, [this](){ page = 1; });
+    }
 
-    while (window.isOpen() && selectedLevel == -1) {
+    // ДЕСТРУКТОР (Обязательно удаляем память!)
+    ~Menu() {
+        delete startBtn; delete exitBtn; delete levelsBtn; delete shopBtn; delete wardrobeBtn; delete backBtn_play;
+        delete level1Btn; delete level2Btn; delete level3Btn; delete level4Btn; delete level5Btn; delete backBtn_levels;
+        delete bonusesBtn; delete skinsBtn; delete backBtn_shop; delete lifePotionBtn; delete timePotionBtn;
+        delete buyLifeBtn; delete buyTimeBtn; delete backBtn_bonuses; delete leftArrowShop; delete rightArrowShop;
+        delete buySkinBtn; delete backBtn_skins; delete leftArrowBtn; delete rightArrowBtn; delete equipBtn; delete backBtn_wardrobe;
+    }
+    
+    int run(RenderWindow& window) {
+        bool isWindowClosed = false;
+        
+        // Переопределяем кнопку выхода
+        delete exitBtn;
+        exitBtn = new ImageButton("sprites/buttons/exit2.png", 760.f, 520.f, 0.34f, [&isWindowClosed](){ isWindowClosed = true; });
 
+        while (window.isOpen() && selectedLevel == -1 && !isWindowClosed) {
 #if VERSION==3
             while (const std::optional event = window.pollEvent()) {
                 if (event->is<Event::Closed>()) window.close();
                 if (const auto* mouse = event->getIf<Event::MouseButtonPressed>()) {
                     if (mouse->button == Mouse::Button::Left) {
-                      //  Vector2f mp = Vector2f(mouse->position);
                         Vector2f mp = window.mapPixelToCoords(mouse->position);
-                        if (page == 0) { startBtn.pressed(mp); exitBtn.pressed(mp); }
-                        else if (page == 1) { levelsBtn.pressed(mp); shopBtn.pressed(mp); wardrobeBtn.pressed(mp); backBtn_play.pressed(mp); }
-                        else if (page == 2) { level1Btn.pressed(mp); level2Btn.pressed(mp); level3Btn.pressed(mp);
-                            level4Btn.pressed(mp); level5Btn.pressed(mp);
-                            backBtn_levels.pressed(mp); }
-                        else if (page == 3) { bonusesBtn.pressed(mp); skinsBtn.pressed(mp); backBtn_shop.pressed(mp); }
-                        else if (page == 4) { leftArrowBtn.pressed(mp); rightArrowBtn.pressed(mp); equipBtn.pressed(mp); backBtn_wardrobe.pressed(mp); }
-                        else if (page == 5) { lifePotionBtn.pressed(mp); timePotionBtn.pressed(mp); buyBonusBtn.pressed(mp); backBtn_bonuses.pressed(mp); }
-                        else if (page == 6) { leftArrowShop.pressed(mp); rightArrowShop.pressed(mp); buySkinBtn.pressed(mp); backBtn_skins.pressed(mp); }
+                        if (page == 0) { startBtn->pressed(mp); exitBtn->pressed(mp); }
+                        else if (page == 1) { levelsBtn->pressed(mp); shopBtn->pressed(mp); wardrobeBtn->pressed(mp); backBtn_play->pressed(mp); }
+                        else if (page == 2) { level1Btn->pressed(mp); level2Btn->pressed(mp); level3Btn->pressed(mp); level4Btn->pressed(mp); level5Btn->pressed(mp); backBtn_levels->pressed(mp); }
+                        else if (page == 3) { bonusesBtn->pressed(mp); skinsBtn->pressed(mp); backBtn_shop->pressed(mp); }
+                        else if (page == 4) { leftArrowBtn->pressed(mp); rightArrowBtn->pressed(mp); equipBtn->pressed(mp); backBtn_wardrobe->pressed(mp); }
+                        else if (page == 5) { lifePotionBtn->pressed(mp); timePotionBtn->pressed(mp); buyLifeBtn->pressed(mp); buyTimeBtn->pressed(mp); backBtn_bonuses->pressed(mp); }
+                        else if (page == 6) { leftArrowShop->pressed(mp); rightArrowShop->pressed(mp); buySkinBtn->pressed(mp); backBtn_skins->pressed(mp); }
                     }
                 }
             }
-    #else
+#else
             Event event;
             while (window.pollEvent(event)) {
                 if (event.type == Event::Closed) window.close();
-                if (event.type == Event::MouseButtonPressed) {
-                    if (event.mouseButton.button == Mouse::Left) {
-                        Vector2f mp = window.mapPixelToCoords(Mouse::getPosition(window));
-                        if (page == 0) { startBtn.pressed(mp); exitBtn.pressed(mp); }
-                        else if (page == 1) { levelsBtn.pressed(mp); shopBtn.pressed(mp); wardrobeBtn.pressed(mp); backBtn_play.pressed(mp); }
-                        else if (page == 2) { level1Btn.pressed(mp); level2Btn.pressed(mp); level3Btn.pressed(mp); level4Btn.pressed(mp); level5Btn.pressed(mp); backBtn_levels.pressed(mp); }
-                        else if (page == 3) { bonusesBtn.pressed(mp); skinsBtn.pressed(mp); backBtn_shop.pressed(mp); }
-                        else if (page == 4) { leftArrowBtn.pressed(mp); rightArrowBtn.pressed(mp); equipBtn.pressed(mp); backBtn_wardrobe.pressed(mp); }
-                        else if (page == 5) { lifePotionBtn.pressed(mp); timePotionBtn.pressed(mp); buyBonusBtn.pressed(mp); backBtn_bonuses.pressed(mp); }
-                        else if (page == 6) { leftArrowShop.pressed(mp); rightArrowShop.pressed(mp); buySkinBtn.pressed(mp); backBtn_skins.pressed(mp); }
-                    }
+                if (event.type == Event::MouseButtonPressed && event.mouseButton.button == Mouse::Left) {
+                    Vector2f mp = window.mapPixelToCoords(Mouse::getPosition(window));
+                    if (page == 0) { startBtn->pressed(mp); exitBtn->pressed(mp); }
+                    else if (page == 1) { levelsBtn->pressed(mp); shopBtn->pressed(mp); wardrobeBtn->pressed(mp); backBtn_play->pressed(mp); }
+                    else if (page == 2) { level1Btn->pressed(mp); level2Btn->pressed(mp); level3Btn->pressed(mp); level4Btn->pressed(mp); level5Btn->pressed(mp); backBtn_levels->pressed(mp); }
+                    else if (page == 3) { bonusesBtn->pressed(mp); skinsBtn->pressed(mp); backBtn_shop->pressed(mp); }
+                    else if (page == 4) { leftArrowBtn->pressed(mp); rightArrowBtn->pressed(mp); equipBtn->pressed(mp); backBtn_wardrobe->pressed(mp); }
+                    else if (page == 5) { lifePotionBtn->pressed(mp); timePotionBtn->pressed(mp); buyLifeBtn->pressed(mp); buyTimeBtn->pressed(mp); backBtn_bonuses->pressed(mp); }
+                    else if (page == 6) { leftArrowShop->pressed(mp); rightArrowShop->pressed(mp); buySkinBtn->pressed(mp); backBtn_skins->pressed(mp); }
                 }
             }
-    #endif
-
-
-            window.clear(Color(205, 220, 210)); // Цвет под клетку тетради
-
-            window.draw(menuBg);
-            coinsText.setString("Coins: " + to_string(totalCoins));
-            potionsText.setString("Life: " + to_string(extraLives) + "        Time: " + to_string(extraTime));
+#endif
+            window.clear(Color(205, 220, 210));
+            draw(window); // Вызов отрисовки
+            window.display();
+        }
+        return selectedLevel;
+    }
+    
+    void draw(RenderWindow& window) {
+        window.draw(menuBg);
+        coinsText.setString("Coins: " + to_string(totalCoins));
+        potionsText.setString("Life: " + to_string(extraLives) + "        Time: " + to_string(extraTime));
+        
         if (page == 0) {
-            window.draw(startBtn);
-            window.draw(exitBtn);
+            window.draw(*startBtn);
+            window.draw(*exitBtn);
         } else if (page == 1) {
-            window.draw(levelsBtn);
-            window.draw(shopBtn);
-            window.draw(wardrobeBtn);
-            window.draw(backBtn_play);
+            window.draw(*levelsBtn);
+            window.draw(*shopBtn);
+            window.draw(*wardrobeBtn);
+            window.draw(*backBtn_play);
         } else if (page == 2) {
-            window.draw(level1Btn);
-            window.draw(level2Btn);
-            window.draw(level3Btn);
-            window.draw(level4Btn);
-            window.draw(level5Btn);
-                if (unlockedLevel < 2) { lockSprite.setPosition({820.f, 200.f}); window.draw(lockSprite); }
-                if (unlockedLevel < 3) { lockSprite.setPosition({455.f, 350.f}); window.draw(lockSprite); }
-                if (unlockedLevel < 4) { lockSprite.setPosition({820.f, 350.f}); window.draw(lockSprite); }
-                if (unlockedLevel < 5) { lockSprite.setPosition({455.f, 500.f}); window.draw(lockSprite); }
-                               window.draw(backBtn_levels);
+            window.draw(*level1Btn);
+            window.draw(*level2Btn);
+            window.draw(*level3Btn);
+            window.draw(*level4Btn);
+            window.draw(*level5Btn);
+            if (unlockedLevel < 2) { lockSprite.setPosition({970.f, 200.f}); window.draw(lockSprite); }
+            if (unlockedLevel < 3) { lockSprite.setPosition({600.f, 380.f}); window.draw(lockSprite); }
+            if (unlockedLevel < 4) { lockSprite.setPosition({970.f, 380.f}); window.draw(lockSprite); }
+            if (unlockedLevel < 5) { lockSprite.setPosition({780.f, 530.f}); window.draw(lockSprite); }
+            window.draw(*backBtn_levels);
         } else if (page == 3) {
             window.draw(coinsText);
-            window.draw(bonusesBtn);
-            window.draw(skinsBtn);
-            window.draw(backBtn_shop);
-        } else if (page == 4) {
-            window.draw(leftArrowBtn);
-            window.draw(rightArrowBtn);
-            window.draw(backBtn_wardrobe);
-
+            window.draw(*bonusesBtn);
+            window.draw(*skinsBtn);
+            window.draw(*backBtn_shop);
+        }
+        else if (page == 4) {
+            window.draw(*leftArrowBtn);
+            window.draw(*rightArrowBtn);
+            window.draw(*backBtn_wardrobe);
+            
             bool isSkinOwned = false;
-
+            
             // СОБАКА (Всегда куплена)
             if (previewSkin == 1) {
                 isSkinOwned = true;
                 Texture t; t.loadFromFile("sprites/characters/dog/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.4f, 1.4f});
+                s.setPosition({780.f, 380.f}); s.setScale({1.7f, 1.7f});
                 window.draw(s);
             }
             // ПАНДА
             else if (previewSkin == 2) {
                 Texture t; t.loadFromFile("sprites/characters/panda/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.4f, 1.4f});
-
+                s.setPosition({760.f, 380.f}); s.setScale({1.7f, 1.7f});
+                
                 if (hasPanda) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -878,8 +930,8 @@ public:
             else if (previewSkin == 3) {
                 Texture t; t.loadFromFile("sprites/characters/fox/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.3f, 1.3f});
-
+                s.setPosition({760.f, 360.f}); s.setScale({1.6f, 1.6f});
+                
                 if (hasFox) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -892,8 +944,8 @@ public:
             else if (previewSkin == 4) {
                 Texture t; t.loadFromFile("sprites/characters/penguin/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.3f, 1.3f});
-
+                s.setPosition({760.f, 380.f}); s.setScale({1.6f, 1.6f});
+                
                 if (hasPenguin) {
                     isSkinOwned = true;
                     window.draw(s);
@@ -904,251 +956,187 @@ public:
             }
             // лев
             else if (previewSkin == 5) {
-            Texture t; t.loadFromFile("sprites/characters/lion/run_1.png");
-            Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
-
+                Texture t; t.loadFromFile("sprites/characters/lion/run_1.png");
+                Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
+                s.setPosition({760.f, 380.f}); s.setScale({1.7f, 1.7f});
+                
                 if (hasLion) {
-                isSkinOwned = true;
-                window.draw(s);
+                    isSkinOwned = true;
+                    window.draw(s);
                 } else {
-                s.setColor(Color(255, 255, 255, 100));
-                window.draw(s);
-                        }
+                    s.setColor(Color(255, 255, 255, 100));
+                    window.draw(s);
+                }
             }
-
-            // --- ЛОГИКА КНОПОК И НАДПИСЕЙ ---
+            
+            //  ЛОГИКА КНОПОК И НАДПИСЕЙ
             if (isSkinOwned) {
                 if (previewSkin == selectedSkin) {
-                    // Надет (Зеленая надпись)
 #if VERSION==3
                     Text activeText(menuFont);
 #else
                     Text activeText; activeText.setFont(menuFont);
 #endif
                     activeText.setString("ACTIVE SKIN");
-                    activeText.setCharacterSize(44);
-                    activeText.setFillColor(Color(100, 150, 100)); // Приглушенный зеленый
-
-                    FloatRect aRect = activeText.getLocalBounds();
-#if VERSION==3
-                    activeText.setOrigin({aRect.position.x + aRect.size.x/2.f, aRect.position.y + aRect.size.y/2.f});
-#else
-                    activeText.setOrigin({aRect.left + aRect.width/2.f, aRect.top + aRect.height/2.f});
-#endif
-                    activeText.setPosition({650.f, 480.f});
+                    activeText.setCharacterSize(50);
+                    activeText.setFillColor(Color(100, 150, 100));
+                    activeText.setPosition({610.f, 550.f});
                     window.draw(activeText);
                 } else {
-                    // Не надет (Кнопка PUT ON)
-                    equipBtn.text.setString("PUT ON");
-                    equipBtn.text.setFillColor(Color::White);
-
-                    FloatRect tRect = equipBtn.text.getLocalBounds();
+                    equipBtn->text.setString("PUT ON");
+                    equipBtn->text.setFillColor(Color::White);
+                    
+                    FloatRect tRect = equipBtn->text.getLocalBounds();
 #if VERSION==3
-                    equipBtn.text.setOrigin({tRect.position.x + tRect.size.x/2.f, tRect.position.y + tRect.size.y/2.f});
+                    equipBtn->text.setOrigin({tRect.position.x + tRect.size.x/2.f, tRect.position.y + tRect.size.y/2.f});
 #else
-                    equipBtn.text.setOrigin({tRect.left + tRect.width/2.f, tRect.top + tRect.height/2.f});
+                    equipBtn->text.setOrigin({tRect.left + tRect.width/2.f, tRect.top + tRect.height/2.f});
 #endif
-                    equipBtn.text.setPosition({100.f, 30.f});
-                    window.draw(equipBtn);
+                    equipBtn->text.setPosition({100.f, 30.f});
+                    
+                    window.draw(*equipBtn);
                 }
             } else {
-                // Не куплен (Красная надпись под бледным скином)
 #if VERSION==3
                 Text lockedText(menuFont);
 #else
                 Text lockedText; lockedText.setFont(menuFont);
 #endif
                 lockedText.setString("NOT PURCHASED");
-                lockedText.setCharacterSize(40);
+                lockedText.setCharacterSize(50);
                 lockedText.setFillColor(Color(200, 50, 50)); // Красный
-
-                FloatRect tRect = lockedText.getLocalBounds();
-#if VERSION==3
-                lockedText.setOrigin({tRect.position.x + tRect.size.x/2.f, tRect.position.y + tRect.size.y/2.f});
-#else
-                lockedText.setOrigin({tRect.left + tRect.width/2.f, tRect.top + tRect.height/2.f});
-#endif
-                lockedText.setPosition({660.f, 480.f});
+                lockedText.setPosition({590.f, 550.f});
                 window.draw(lockedText);
             }
         }
-
-
-            else if (page == 5) {
-                window.draw(coinsText);
-                window.draw(potionsText);
-                window.draw(lifePotionBtn);
-                window.draw(timePotionBtn);
-                window.draw(backBtn_bonuses);
-
+        
+        
+        else if (page == 5) {
+            window.draw(coinsText);
+            window.draw(potionsText);
+            window.draw(*lifePotionBtn);
+            window.draw(*timePotionBtn);
+            window.draw(*backBtn_bonuses);
+            
             // Рисуем цены под зельями (УНИВЕРСАЛЬНЫЙ КОД)
-        #if VERSION==3
+#if VERSION==3
             Text priceText(menuFont);
-        #else
+#else
             Text priceText;
             priceText.setFont(menuFont);
-    #endif
-
+#endif
             // Рисуем цены под зельями
             priceText.setCharacterSize(30);
             priceText.setFillColor(Color::Black);
-
+            
             priceText.setString("50 COINS");
-            priceText.setPosition({340.f, 400.f});
+            priceText.setPosition({480.f, 450.f});
             window.draw(priceText);
-
+            
             priceText.setString("30 COINS");
-            priceText.setPosition({810.f, 400.f});
+            priceText.setPosition({980.f, 450.f});
             window.draw(priceText);
+            
+            if (selectedBonus == 1)
+                window.draw(*buyLifeBtn);
+            else if (selectedBonus == 2)
+                window.draw(*buyTimeBtn);
+            
+        }
+        
+        else if (page == 6) {
+            window.draw(coinsText);
+            window.draw(*leftArrowShop);
+            window.draw(*rightArrowShop);
+            window.draw(*backBtn_skins);
 
-        // Если выбрано зелье, показываем кнопку КУПИТЬ
-            if (selectedBonus != 0) {
-                window.draw(buyBonusBtn);
-                               }
-            } else if (page == 6) {
-                window.draw(coinsText);
-                window.draw(leftArrowShop);
-                window.draw(rightArrowShop);
-                window.draw(backBtn_skins);
+            bool isSkinOwned = false;
 
+            // СОБАКА (бесплатная, всегда есть)
             if (previewSkin == 1) {
-                    Texture t;
-                    t.loadFromFile("sprites/characters/dog/run_1.png");
-                    Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
-                                  window.draw(s);
-
-       #if VERSION==3
-                                  Text t1(menuFont);
-       #else
-                                  Text t1;
-                                  t1.setFont(menuFont);
-       #endif
-                                  t1.setString("DEFAULT");
-                                  t1.setCharacterSize(45); t1.setFillColor(Color(40, 70, 40)); t1.setPosition({570.f, 450.f});
-                                  window.draw(t1);
-
-            } else if (previewSkin == 2) {
-                        Texture t;
-                t.loadFromFile("sprites/characters/panda/run_1.png");
-                        Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                    s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
-                        window.draw(s);
-
-                            if (hasPanda) {
-       #if VERSION==3
-                                Text t2(menuFont);
-       #else
-                                      Text t2;
-                                      t2.setFont(menuFont);
-       #endif
-                                      t2.setString("ALREADY OWNED");
-                                      t2.setCharacterSize(40); t2.setFillColor(Color(100, 150, 100)); t2.setPosition({500.f, 450.f});
-                                      window.draw(t2);
-                                  } else {
-       #if VERSION==3
-                                      Text t3(menuFont);
-       #else
-                                      Text t3;
-                                      t3.setFont(menuFont);
-       #endif
-                                      t3.setString("100 COINS");
-                                      t3.setCharacterSize(30); t3.setFillColor(Color::Black); t3.setPosition({580.f, 450.f});
-                                      window.draw(t3);
-                                      window.draw(buySkinBtn);
-                                  }
-            } else if (previewSkin == 3) { // ЛИСА
+                isSkinOwned = true;
+                Texture t; t.loadFromFile("sprites/characters/dog/run_1.png");
+                Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
+                s.setPosition({780.f, 380.f}); s.setScale({1.7f, 1.7f});
+                window.draw(s);
+            }
+            // ПАНДА
+            else if (previewSkin == 2) {
+                Texture t; t.loadFromFile("sprites/characters/panda/run_1.png");
+                Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
+                s.setPosition({760.f, 380.f}); s.setScale({1.7f, 1.7f});
+                window.draw(s);
+                if (hasPanda) isSkinOwned = true;
+            }
+            // ЛИСА
+            else if (previewSkin == 3) {
                 Texture t; t.loadFromFile("sprites/characters/fox/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.35f, 1.35f});
+                s.setPosition({760.f, 360.f}); s.setScale({1.5f, 1.5f});
                 window.draw(s);
-
-                if (hasFox) {
-#if VERSION==3
-                    Text t3(menuFont);
-#else
-                    Text t3; t3.setFont(menuFont);
-#endif
-                    t3.setString("ALREADY OWNED");
-                    t3.setCharacterSize(40); t3.setFillColor(Color(100, 150, 100)); t3.setPosition({500.f, 450.f});
-                    window.draw(t3);
-                } else {
-#if VERSION==3
-                    Text t3(menuFont);
-#else
-                    Text t3; t3.setFont(menuFont);
-#endif
-                    t3.setString("150 COINS");
-                    t3.setCharacterSize(30); t3.setFillColor(Color::Black); t3.setPosition({580.f, 450.f});
-                    window.draw(t3);
-                    window.draw(buySkinBtn);
-                }
-            } else if (previewSkin == 4) { // ПИНГВИН
+                if (hasFox) isSkinOwned = true;
+            }
+            // ПИНГВИН
+            else if (previewSkin == 4) {
                 Texture t; t.loadFromFile("sprites/characters/penguin/run_1.png");
                 Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-                s.setPosition({660.f, 300.f}); s.setScale({1.35f, 1.35f});
+                s.setPosition({760.f, 380.f}); s.setScale({1.5f, 1.5f});
                 window.draw(s);
-
-                if (hasPenguin) {
-#if VERSION==3
-                    Text t4(menuFont);
-#else
-                    Text t4; t4.setFont(menuFont);
-#endif
-                    t4.setString("ALREADY OWNED");
-                    t4.setCharacterSize(40); t4.setFillColor(Color(100, 150, 100)); t4.setPosition({500.f, 450.f});
-                    window.draw(t4);
-                } else {
-#if VERSION==3
-                    Text t4(menuFont);
-#else
-                    Text t4; t4.setFont(menuFont);
-#endif
-                    t4.setString("200 COINS");
-                    t4.setCharacterSize(30); t4.setFillColor(Color::Black); t4.setPosition({580.f, 450.f});
-                    window.draw(t4);
-                    window.draw(buySkinBtn);
-                }
+                if (hasPenguin) isSkinOwned = true;
             }
+            // ЛЕВ
             else if (previewSkin == 5) {
-            Texture t; t.loadFromFile("sprites/characters/lion/run_1.png");
-            Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
-            s.setPosition({660.f, 300.f}); s.setScale({1.5f, 1.5f});
-            window.draw(s);
+                Texture t; t.loadFromFile("sprites/characters/lion/run_1.png");
+                Sprite s(t); s.setOrigin({t.getSize().x/2.f, t.getSize().y/2.f});
+                s.setPosition({760.f, 380.f}); s.setScale({1.7f, 1.7f});
+                window.draw(s);
+                if (hasLion) isSkinOwned = true;
+            }
 
-            if (hasLion) {
-#if VERSION==3
-                        Text t5(menuFont);
-#else
-                               Text t5; t5.setFont(menuFont);
-#endif
-                               t5.setString("ALREADY OWNED");
-                               t5.setCharacterSize(40); t5.setFillColor(Color(100, 150, 100)); t5.setPosition({500.f, 450.f});
-                               window.draw(t5);
-                           } else {
-           #if VERSION==3
-                               Text t5(menuFont);
-           #else
-                               Text t5; t5.setFont(menuFont);
-           #endif
-                               t5.setString("250 COINS");
-                               t5.setCharacterSize(30); t5.setFillColor(Color::Black); t5.setPosition({580.f, 450.f});
-                               window.draw(t5);
-                               window.draw(buySkinBtn);
-                           }
-                       }
+            // --- ОДИН ТЕКСТ ДЛЯ ЛЮБОЙ НАДПИСИ ---
+        #if VERSION==3
+            Text infoText(menuFont);
+        #else
+            Text infoText; infoText.setFont(menuFont);
+        #endif
 
+            if (previewSkin == 1) {
+                // Собака — стандартный скин
+                infoText.setString("DEFAULT");
+                infoText.setCharacterSize(45);
+                infoText.setFillColor(Color(40, 70, 40));
+                infoText.setPosition({670.f, 550.f});
+                window.draw(infoText);
+            }
+            else if (isSkinOwned) {
+                // Скин куплен
+                infoText.setString("ALREADY OWNED");
+                infoText.setCharacterSize(50);
+                infoText.setFillColor(Color(100, 150, 100));
+                infoText.setPosition({600.f, 550.f});
+                window.draw(infoText);
+            }
+            else {
+                // Скин не куплен — показываем цену и кнопку
+                if (previewSkin == 2)
+                    infoText.setString("100 COINS");
+                else if (previewSkin == 3)
+                    infoText.setString("150 COINS");
+                else if (previewSkin == 4)
+                    infoText.setString("200 COINS");
+                else
+                    infoText.setString("250 COINS");
 
-                          }
-
-                   window.display();
-               }
-
-               return selectedLevel;
-
+                infoText.setCharacterSize(38);
+                infoText.setFillColor(Color::Black);
+                infoText.setPosition({680.f, 520.f});
+                window.draw(infoText);
+                window.draw(*buySkinBtn);
+            }
+        }
 
     }
+};
 
 class MathTask: public Drawable, public Transformable{
 public:
@@ -1486,7 +1474,7 @@ public:
                 MovingPlatform* plat9=new MovingPlatform(1850.f, 100.f, 250.f); (*plat9).small_plat();
 
                 Platform* plat10=new Platform(); (*plat10).setPosition({2250.f, 350.f}); (*plat10).medium_plat();
-                Enemy* enemy2 = new Enemy(2500.f, 325.f, 400.f);
+                Enemy* enemy2 = new Enemy(2500.f, 310.f, 400.f);
                                enemies.push_back(enemy2);
 
 
@@ -1796,7 +1784,7 @@ int main(){
     int totalCoins=10000;
     int extraLives = 0;       // Купленные зелья жизни
     int extraTime = 0;        // Купленные зелья времени
-    int selectedSkin = 1; // выбранный скил (собака 1, панда 2, и тд)
+    int selectedSkin = 4; // выбранный скил (собака 1, панда 2, и тд)
     bool hasPandaSkin = false;
     bool hasFoxSkin = false;
     bool hasPenguinSkin = false;
@@ -1929,7 +1917,10 @@ int main(){
     srand(time(0));
         while (window.isOpen()) {
             // Передаем goToLevels ? 2 : 0. Если true, меню откроется на 2 странице (список уровней)
-            int selectedLevel = runMenu(window, unlockedLevel, totalCoins, extraLives, extraTime, selectedSkin, hasPandaSkin, hasFoxSkin, hasPenguinSkin, hasLionSkin, goToLevels ? 1 : 0);
+            
+            Menu mainMenu(unlockedLevel, totalCoins, extraLives, extraTime, selectedSkin, hasPandaSkin, hasFoxSkin, hasPenguinSkin, hasLionSkin, goToLevels ? 1 : 0);
+            int selectedLevel = mainMenu.run(window);
+           // int selectedLevel = runMenu(window, unlockedLevel, totalCoins, extraLives, extraTime, selectedSkin, hasPandaSkin, hasFoxSkin, hasPenguinSkin, hasLionSkin, goToLevels ? 1 : 0);
 
 
             if (selectedLevel == -1) return 0;
